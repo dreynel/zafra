@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #fcf8f5;
+  --color-ivory-warm: #f7efe9;
+  --color-blush: #f2e4df;
+  --color-blush-deep: #e8d2cb;
+  --color-obsidian: #151112;
+  --color-obsidian-soft: #211a1c;
+  --color-velvet: #7d1c2e;
+  --color-velvet-deep: #5a1220;
+  --color-rose: #b85a6b;
+  --color-gold: #b68f52;
+  --color-gold-soft: #d5bc8f;
+  --color-sage: #384a3e;
+  --color-ink-muted: #5f5356;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-obsidian);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-velvet);
+    outline-offset: 3px;
+  }
+}
+
+/* Native <dialog> resets inside @layer base so Tailwind @layer utilities (bg-ivory, bg-obsidian, border-*) always win */
+@layer base {
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    max-width: min(94vw, 60rem);
+    max-height: 90svh;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(21, 17, 18, 0.72);
+    backdrop-filter: blur(5px);
+  }
+
+  dialog.drawer-dialog:modal {
+    margin: 0 0 0 auto;
+    inset: 0 0 0 auto;
+    height: 100svh;
+    max-height: 100svh;
+    width: min(92vw, 27.5rem);
+    max-width: 27.5rem;
+  }
+
+  dialog.mobile-nav-dialog:modal {
+    margin: 0 0 0 auto;
+    inset: 0 0 0 auto;
+    height: 100svh;
+    max-height: 100svh;
+    width: min(86vw, 22rem);
+    max-width: 22rem;
+  }
+}
+
+/* Subtle top-layer entrance transition respecting reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition:
+      opacity 0.28s ease-out,
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.28s allow-discrete,
+      overlay 0.28s allow-discrete;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  dialog.drawer-dialog[open],
+  dialog.mobile-nav-dialog[open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    dialog.drawer-dialog[open],
+    dialog.mobile-nav-dialog[open] {
+      opacity: 0.6;
+      transform: translateX(28px);
+    }
+  }
+}
+
+/* Editorial hairline ornament */
+.hairline-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(125, 28, 46, 0.26) 18%,
+    rgba(182, 143, 82, 0.42) 50%,
+    rgba(125, 28, 46, 0.26) 82%,
+    transparent
+  );
+}
+
+/* Slow, pauseable editorial ribbon marquee */
+@keyframes atelier-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: atelier-marquee 38s linear infinite;
+  }
+
+  .marquee-track[data-paused="true"] {
+    animation-play-state: paused;
+  }
+
+  .marquee-viewport:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Gentle compositor-only scroll reveal */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle paper grain overlay for editorial warmth */
+.atelier-grain {
+  background-image: radial-gradient(rgba(21, 17, 18, 0.032) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Fine corner frame inspired by collector prints & cosplay portraits */
+.collector-frame {
+  position: relative;
+}
+.collector-frame::before,
+.collector-frame::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: rgba(182, 143, 82, 0.68);
+}
+.collector-frame::before {
+  top: -8px;
+  left: -8px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.collector-frame::after {
+  right: -8px;
+  bottom: -8px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
